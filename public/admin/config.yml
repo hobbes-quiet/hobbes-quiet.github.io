@@ -1,0 +1,46 @@
+# Sveltia CMS. Login: "Sign In with GitHub Using Token" with a fine-grained token limited to this repo (Contents: read/write).
+backend:
+  name: github
+  repo: OWNER/REPO   # replaced by the deploy workflow
+  branch: main
+  commit_messages:
+    create: "Add {{collection}} {{slug}}"
+    update: "Update {{collection}} {{slug}}"
+    delete: "Delete {{collection}} {{slug}}"
+publish_mode: simple
+media_folder: public/uploads
+public_folder: /uploads
+locale: en
+i18n:
+  structure: multiple_folders
+  locales: [en, ar]
+  default_locale: en
+collections:
+  - name: articles
+    label: Articles
+    folder: src/content/articles
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    i18n: true
+    fields:
+      - { name: title, label: Title, widget: string, i18n: true }
+      - { name: description, label: Short description, widget: text, i18n: true }
+      - { name: date, label: Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
+      - { name: category, label: Category, widget: select, options: [ethics, existence, mind, society], i18n: duplicate }
+      - { name: featured, label: Featured on home page, widget: boolean, default: false, i18n: duplicate }
+      - { name: draft, label: Draft (hide from site), widget: boolean, default: false, i18n: true }
+      - { name: body, label: Body, widget: markdown, i18n: true }
+  - name: fragments
+    label: Fragments
+    folder: src/content/fragments
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    i18n: true
+    fields:
+      - { name: date, label: Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
+      - { name: draft, label: Draft, widget: boolean, default: false, i18n: true }
+      - { name: body, label: Fragment text, widget: markdown, i18n: true }

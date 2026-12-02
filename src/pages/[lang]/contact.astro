@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { t, langs, type Lang } from '../../i18n';
+import { config } from '../../config';
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const L = t[lang];
+const on = !!config.web3formsKey;
+---
+<Base lang={lang} title={L.contact} path={`/${lang}/contact/`} altPath={`/${lang === 'ar' ? 'en' : 'ar'}/contact/`}>
+  <h1>{L.contact}</h1>
+  <p>{L.contactIntro}</p>
+  {on ? (
+    <form id="cf" class="form" method="post" action="https://api.web3forms.com/submit">
+      <input type="hidden" name="access_key" value={config.web3formsKey} />
+      <input type="hidden" name="subject" value="The Quiet Thinker: new message" />
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+      <label>{L.name}<input name="name" autocomplete="off" maxlength="80" /></label>
+      <label>{L.email}<input name="email" type="email" autocomplete="off" maxlength="120" /></label>
+      <label>{L.message}<textarea name="message" required rows="7" maxlength="4000"></textarea></label>
+      <button type="submit">{L.send}</button>
+      <p id="cf-status" role="status" aria-live="polite"></p>
+    </form>
+    <script is:inline define:vars={{ m: { sending: L.sending, sent: L.sent, failed: L.failed } }}>
+      var f = document.getElementById('cf'), s = document.getElementById('cf-status');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); s.textContent = m.sending;
+        fetch(f.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.success) { s.textContent = m.sent; f.reset(); } else { s.textContent = m.failed; } })
+          .catch(function () { s.textContent = m.failed; });
+      });
+    </script>
+  ) : (
+    <p><em>{L.contactOff}</em></p>
+  )}
+  {config.repoUrl && <p>{L.contactAlt} <a href={`${config.repoUrl}/discussions`} rel="noopener">GitHub Discussions</a></p>}
+</Base>

@@ -1,0 +1,21 @@
+---
+import { url } from '../i18n';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Quiet Thinker | المفكّر الهادئ</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(url('/en/'), Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(url('/en/'), Astro.site).href} />
+    <link rel="alternate" hreflang="ar" href={new URL(url('/ar/'), Astro.site).href} />
+    <meta http-equiv="refresh" content={`0; url=${url('/en/')}`} />
+    <script is:inline define:vars={{ en: url('/en/'), ar: url('/ar/') }}>
+      var s = null; try { s = localStorage.getItem('qt-lang'); } catch (e) {}
+      var l = s || ((navigator.language || 'en').slice(0, 2) === 'ar' ? 'ar' : 'en');
+      location.replace(l === 'ar' ? ar : en);
+    </script>
+  </head>
+  <body><p><a href={url('/en/')}>English</a> | <a href={url('/ar/')}>العربية</a></p></body>
+</html>

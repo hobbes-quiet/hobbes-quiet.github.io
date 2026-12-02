@@ -1,0 +1,9 @@
+---
+import { t, catNames, categories, url, type Lang } from '../i18n';
+const { lang, active } = Astro.props as { lang: Lang; active?: string };
+const L = t[lang];
+---
+<nav class="cats" aria-label={L.category}>
+  <a href={url(`/${lang}/articles/`)} aria-current={!active ? 'page' : undefined}>{L.allCategories}</a>
+  {categories.map((c) => <a href={url(`/${lang}/category/${c}/`)} aria-current={active === c ? 'page' : undefined}>{catNames[lang][c]}</a>)}
+</nav>

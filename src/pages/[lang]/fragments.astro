@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Fragment from '../../components/Fragment.astro';
+import { t, langs, type Lang } from '../../i18n';
+import { getFragments } from '../../lib';
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const L = t[lang];
+const all = await getFragments(lang);
+---
+<Base lang={lang} title={L.fragments} path={`/${lang}/fragments/`} altPath={`/${lang === 'ar' ? 'en' : 'ar'}/fragments/`}>
+  <h1>{L.fragments}</h1>
+  {all.length ? all.map((e) => <Fragment entry={e} {lang} />) : <p>{L.noResults}</p>}
+</Base>

@@ -1,0 +1,73 @@
+---
+import { t, dir, other, url, type Lang } from '../i18n';
+import '../styles/global.css';
+interface Props { lang: Lang; title?: string; description?: string; path: string; altPath?: string | null; type?: 'website' | 'article'; noindex?: boolean; pagefindBody?: boolean }
+const { lang, title, description, path, altPath, type = 'website', noindex = false } = Astro.props;
+const L = t[lang];
+const fullTitle = title ? `${title} | ${L.siteName}` : `${L.siteName} | ${L.tagline}`;
+const desc = description ?? L.tagline;
+const canonical = new URL(url(path), Astro.site).href;
+const alt = altPath ? new URL(url(altPath), Astro.site).href : null;
+const o = other(lang);
+const switchHref = url(altPath ?? `/${o}/`);
+const nav = [
+  ['home', `/${lang}/`], ['articles', `/${lang}/articles/`], ['fragments', `/${lang}/fragments/`],
+  ['about', `/${lang}/about/`], ['contact', `/${lang}/contact/`],
+] as const;
+const ff = (fam: string, f: string, w: number, st = 'normal', ur = '') => `@font-face{font-family:"${fam}";src:url(${url('/fonts/' + f)}) format("woff2");font-weight:${w};font-style:${st};font-display:swap${ur}}`;
+const ar = ';unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF';
+const fontCss = [ff('EB Garamond','eb-garamond-latin-400-normal.woff2',400), ff('EB Garamond','eb-garamond-latin-400-italic.woff2',400,'italic'), ff('EB Garamond','eb-garamond-latin-600-normal.woff2',600), ff('Amiri','amiri-arabic-400-normal.woff2',400,'normal',ar), ff('Amiri','amiri-arabic-700-normal.woff2',700,'normal',ar)].join('');
+---
+<!doctype html>
+<html lang={lang} dir={dir(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {alt && <link rel="alternate" hreflang={o} href={alt} />}
+    {alt && <link rel="alternate" hreflang={lang} href={canonical} />}
+    <link rel="alternate" type="application/rss+xml" title="RSS" href={url(`/${lang}/rss.xml`)} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={L.siteName} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <style set:html={fontCss}></style>
+    <link rel="preload" href={url('/fonts/amiri-arabic-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">{L.skip}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={url(`/${lang}/`)}>{L.siteName}</a>
+        <button class="menu-btn" aria-expanded="false" aria-controls="nav" id="menu-btn">{L.menu}</button>
+        <nav id="nav" aria-label="Main">
+          {nav.map(([k, href]) => (
+            <a href={url(href)} aria-current={path === href ? 'page' : undefined}>{L[k]}</a>
+          ))}
+          <a href={url(`/${lang}/search/`)} aria-current={path === `/${lang}/search/` ? 'page' : undefined}>{L.search}</a>
+          <a class="lang" href={switchHref} lang={o} hreflang={o} id="lang-switch">{L.language}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>{L.siteName} &middot; {L.tagline}</p>
+        <p class="small"><a href={url(`/${lang}/about/#privacy`)}>{L.privacyTitle}</a> &middot; <a href={url(`/${lang}/rss.xml`)}>{L.rss}</a></p>
+      </div>
+    </footer>
+    <script is:inline>
+      var b=document.getElementById('menu-btn'),n=document.getElementById('nav');
+      b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+      document.getElementById('lang-switch').addEventListener('click',function(){try{localStorage.setItem('qt-lang',this.getAttribute('hreflang'))}catch(e){}});
+    </script>
+  </body>
+</html>

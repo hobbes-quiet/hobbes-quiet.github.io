@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Fragment from '../../components/Fragment.astro';
+import { t, langs, url, type Lang } from '../../i18n';
+import { getArticles, getFragments } from '../../lib';
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const L = t[lang];
+const all = await getArticles(lang);
+const featured = all.filter((a) => a.data.featured);
+const latest = all.slice(0, 6);
+const frag = (await getFragments(lang))[0];
+---
+<Base lang={lang} path={`/${lang}/`} altPath={`/${lang === 'ar' ? 'en' : 'ar'}/`}>
+  <section class="hero">
+    <h1>{L.siteName}</h1>
+    <p class="lead">{L.tagline}</p>
+  </section>
+  {featured.length > 0 && (<section><h2>{L.featured}</h2><div class="grid">{featured.map((e) => <ArticleCard entry={e} {lang} />)}</div></section>)}
+  <section>
+    <h2>{L.latest}</h2>
+    {latest.length ? <div class="grid">{latest.map((e) => <ArticleCard entry={e} {lang} />)}</div> : <p>{L.noResults}</p>}
+    <p><a href={url(`/${lang}/articles/`)}>{L.all} &rarr;</a></p>
+  </section>
+  {frag && (<section><h2>{L.fragments}</h2><Fragment entry={frag} {lang} /><p><a href={url(`/${lang}/fragments/`)}>{L.fragments} &rarr;</a></p></section>)}
+</Base>

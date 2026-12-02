@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import CategoryNav from '../../../components/CategoryNav.astro';
+import { t, langs, type Lang } from '../../../i18n';
+import { getArticles } from '../../../lib';
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const L = t[lang];
+const all = await getArticles(lang);
+---
+<Base lang={lang} title={L.articles} path={`/${lang}/articles/`} altPath={`/${lang === 'ar' ? 'en' : 'ar'}/articles/`}>
+  <h1>{L.articles}</h1>
+  <CategoryNav {lang} />
+  {all.length ? <div class="grid">{all.map((e) => <ArticleCard entry={e} {lang} />)}</div> : <p>{L.noResults}</p>}
+</Base>

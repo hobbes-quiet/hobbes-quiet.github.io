@@ -1,0 +1,11 @@
+---
+import { t, catNames, url, type Lang } from '../i18n';
+import { slugOf, fmtDate } from '../lib';
+const { entry, lang } = Astro.props as { entry: any; lang: Lang };
+const L = t[lang];
+---
+<article class="card">
+  <p class="meta"><a href={url(`/${lang}/category/${entry.data.category}/`)}>{catNames[lang][entry.data.category as keyof typeof catNames.en]}</a> &middot; <time datetime={entry.data.date.toISOString()}>{fmtDate(entry.data.date, L.date)}</time></p>
+  <h3><a href={url(`/${lang}/articles/${slugOf(entry.id)}/`)}>{entry.data.title}</a></h3>
+  <p>{entry.data.description}</p>
+</article>

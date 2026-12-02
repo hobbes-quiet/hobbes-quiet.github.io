@@ -1,0 +1,8 @@
+---
+import { t, type Lang } from '../i18n';
+import { fmtDate } from '../lib';
+import { render } from 'astro:content';
+const { entry, lang } = Astro.props as { entry: any; lang: Lang };
+const { Content } = await render(entry);
+---
+<blockquote class="fragment"><Content /><footer><time datetime={entry.data.date.toISOString()}>{fmtDate(entry.data.date, t[lang].date)}</time></footer></blockquote>

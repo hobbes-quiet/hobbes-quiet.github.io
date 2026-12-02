@@ -1,0 +1,18 @@
+---
+import { config } from '../config';
+import { t, type Lang } from '../i18n';
+const { lang, term } = Astro.props as { lang: Lang; term: string };
+const L = t[lang];
+const g = config.giscus;
+const on = g.repo && g.repoId && g.categoryId;
+---
+<section class="comments" aria-labelledby="c-h">
+  <h2 id="c-h">{L.comments}</h2>
+  <p class="small">{L.commentsNote}</p>
+  {on ? (
+    <script is:inline src="https://giscus.app/client.js"
+      data-repo={g.repo} data-repo-id={g.repoId} data-category={g.category} data-category-id={g.categoryId}
+      data-mapping="specific" data-term={`${lang}/${term}`} data-strict="1" data-reactions-enabled="0" data-emit-metadata="0"
+      data-input-position="top" data-theme="light" data-lang={lang} data-loading="lazy" crossorigin="anonymous" async></script>
+  ) : <p class="small"><em>{L.commentsOff}</em></p>}
+</section>
