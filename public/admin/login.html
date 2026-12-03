@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>CMS sign in</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem;line-height:1.5}
+    input,button{font:inherit;width:100%;padding:.6rem;margin:.4rem 0;box-sizing:border-box}
+    small{color:#555}
+  </style>
+</head>
+<body>
+  <h1>CMS sign in</h1>
+  <p>Paste your GitHub token for this repo. It stays in your browser and is not sent anywhere except to GitHub by the CMS.</p>
+  <form id="f" autocomplete="off">
+    <input id="t" type="password" placeholder="github_pat_..." required autocomplete="off" />
+    <button type="submit">Open the CMS</button>
+  </form>
+  <small id="e"></small>
+  <script>
+    document.getElementById('f').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var t = document.getElementById('t').value.trim();
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(t)) {
+        document.getElementById('e').textContent = 'That does not look like a GitHub token.';
+        return;
+      }
+      location.href = './#/signin/' + btoa(JSON.stringify({ token: t }));
+    });
+  </script>
+</body>
+</html>

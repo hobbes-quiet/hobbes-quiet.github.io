@@ -1,4 +1,4 @@
-# Sveltia CMS. Login: "Sign In with GitHub Using Token" with a fine-grained token limited to this repo (Contents: read/write).
+# Sveltia CMS. Login at /admin/login.html with a fine-grained token limited to this repo (Contents: read/write).
 backend:
   name: github
   repo: OWNER/REPO   # replaced by the deploy workflow
