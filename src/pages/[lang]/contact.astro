@@ -10,7 +10,8 @@ const on = !!config.web3formsKey;
 <Base lang={lang} title={L.contact} path={`/${lang}/contact/`} altPath={`/${lang === 'ar' ? 'en' : 'ar'}/contact/`}>
   <h1>{L.contact}</h1>
   <p>{L.contactIntro}</p>
-  {on ? (
+  {on && (
+    <Fragment>
     <form id="cf" class="form" method="post" action="https://api.web3forms.com/submit">
       <input type="hidden" name="access_key" value={config.web3formsKey} />
       <input type="hidden" name="subject" value="The Quiet Thinker: new message" />
@@ -31,8 +32,12 @@ const on = !!config.web3formsKey;
           .catch(function () { s.textContent = m.failed; });
       });
     </script>
-  ) : (
-    <p><em>{L.contactOff}</em></p>
+    </Fragment>
   )}
-  {config.repoUrl && <p>{L.contactAlt} <a href={`${config.repoUrl}/discussions`} rel="noopener">GitHub Discussions</a></p>}
+  {config.repoUrl && (
+    <Fragment>
+      <p><a href={`${config.repoUrl}/discussions`} rel="noopener">{L.contactAlt}</a></p>
+      <p><em>{L.contactAccountNote}</em></p>
+    </Fragment>
+  )}
 </Base>
